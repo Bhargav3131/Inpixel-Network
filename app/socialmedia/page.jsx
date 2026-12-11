@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PaymentButton from '../../components/PaymentButton';
 import SocialVideoPlayer from '../../components/SocialVideoPlayer';
+import InstantPlansButton from '../../components/InstantPlansButton';
 
 export const metadata = {
   title: 'Social Media Management — ₹999/month',
@@ -18,8 +19,6 @@ export default function SocialMediaPage() {
       <section className="sma-hero-section">
         <div className="sma-hero-inner">
           <div className="sma-hero-content">
-            <p className="fresh-kicker">Social Media Management</p>
-
             {/* Desktop Heading */}
             <h1 className="sma-desktop-title">
               You focus on your business.<br />
@@ -37,15 +36,15 @@ export default function SocialMediaPage() {
               <SocialVideoPlayer />
             </div>
 
+            <div className="sma-hero-actions">
+              <InstantPlansButton targetId="fresh-plans" className="fresh-button dark">
+                See plans ↓
+              </InstantPlansButton>
+            </div>
+
             <p className="sma-hero-desc">
               15 posts every month — 10 static + 5 carousels — designed, captioned, and scheduled. All for ₹999/month.
             </p>
-
-            <div className="sma-hero-actions">
-              <a className="fresh-button dark" href="#fresh-plans">
-                See plans ↓
-              </a>
-            </div>
           </div>
 
           {/* Desktop Video: Sits on the right column */}
