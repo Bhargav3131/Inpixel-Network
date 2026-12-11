@@ -59,7 +59,9 @@ export default function TermsPage() {
             <h2>3. Client Responsibilities &amp; Scope</h2>
             <ul>
               <li>Clients are responsible for providing accurate business details, brand assets (logos, product media), and timely platform permissions (Meta Business Manager, social accounts, domain/hosting) required to start work.</li>
-              <li>For Meta Ads Management, the client funds the daily ad spend directly on Meta and supplies product/brand creatives unless creative production is separately commissioned.</li>
+              <li>
+                <strong>Meta Ads Budget &amp; Creatives:</strong> Our Meta Ads Management fee covers strategy, setup, and campaign management only. The daily or monthly ads budget is <strong>not included</strong> in our management fee and is paid directly by the client to Meta through their own ad account. Ad creatives (images/videos) are also supplied by the client unless creative production is separately commissioned.
+              </li>
               <li>Project timelines depend on timely client feedback and approvals. Work outside the agreed proposal scope will be quoted separately.</li>
             </ul>
           </div>
@@ -69,26 +71,29 @@ export default function TermsPage() {
             <ul>
               <li>All fees are as listed on our website or agreed in the service proposal or invoice issued to the client.</li>
               <li>Payments are processed securely via verified payment gateways (Razorpay) or approved UPI/bank transfers.</li>
-              <li>Monthly retainers (Social Media Management, Meta Ads Management) are billed in advance of each monthly cycle. Delayed payments may result in a temporary pause of services.</li>
-              <li>Applicable taxes (including GST where applicable) and third-party costs such as Meta ad spend, domain registration, or external API usage are separate unless explicitly stated otherwise.</li>
+              <li>
+                <strong>No Autopay / Manual Renewals:</strong> We do <strong>not</strong> offer or enable autopay (automatic recurring deductions). Every monthly plan renewal (Social Media Management, Meta Ads Management) must be initiated manually by the client; your card, UPI, or bank account will never be auto-debited.
+              </li>
+              <li>Monthly retainers are billed in advance of each monthly cycle. Delayed renewal payments may result in a pause of services until paid.</li>
+              <li>Third-party costs—including Meta daily/monthly ads budget, domain registration, hosting, or external API usage—are paid directly by the client and are separate from Inpixel Network&apos;s fees. Applicable taxes (such as GST where applicable) apply as invoiced.</li>
             </ul>
           </div>
 
           <div className="legal-section" id="refund-policy">
-            <h2>5. Refund &amp; Cancellation Policy</h2>
+            <h2>5. No Refund &amp; Cancellation Policy</h2>
+            <p>
+              All payments made to Inpixel Network are final and strictly non-refundable. We do not offer refunds for any services or digital products once a payment has been processed.
+            </p>
             <ul>
               <li>
-                <strong>Monthly Retainers (Social Media &amp; Meta Ads):</strong> You may cancel future monthly billing at any time before the next cycle begins. Once onboarding, content creation, or campaign setup/optimisation for an active billing cycle has started, fees for that cycle are non-refundable.
+                <strong>All Services &amp; Digital Products:</strong> Payments for Social Media Management, Meta Ads Management, Quotation Software, Website Development, AI Video Studio, and Business Software &amp; AI Automations are non-refundable under all circumstances, including project cancellation, unused service time, or change of mind.
               </li>
               <li>
-                <strong>Custom Projects (Websites, AI Videos, Business Software &amp; AI Automations):</strong> Because creative, engineering, and AI production resources are allocated upfront, payments made for work already initiated or deliverables already shared are non-refundable. If cancelled prior to project kickoff, a refund may be issued after deducting payment gateway charges.
+                <strong>Monthly Plans (No Autopay):</strong> Because we do not use autopay, you are never billed automatically for upcoming months. If you do not wish to continue, you simply choose not to make the next monthly payment; however, any fees already paid for the current or prior cycles will not be refunded.
               </li>
               <li>
-                <strong>Quotation Software (Digital Product):</strong> As Quotation Software grants immediate digital access upon purchase, all sales are final and non-refundable once access is delivered, except in cases of duplicate payment or a verifiable technical defect that our team cannot resolve within 7 business days.
-              </li>
-              <li>
-                <strong>Duplicate or Failed Transactions:</strong> Any accidental duplicate charge or amount debited for an unconfirmed order will be refunded in full within 5–7 business days to the original payment method. To request a refund review, email{' '}
-                <a href="mailto:support@inpixelnetwork.in">support@inpixelnetwork.in</a> with your transaction ID.
+                <strong>Billing Queries:</strong> For payment-related questions or technical support, contact us at{' '}
+                <a href="mailto:support@inpixelnetwork.in">support@inpixelnetwork.in</a>.
               </li>
             </ul>
           </div>
