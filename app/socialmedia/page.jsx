@@ -124,7 +124,6 @@ export default function SocialMediaPage() {
       {/* Plan Card */}
       <section className="fresh-plans" id="fresh-plans">
         <header>
-          <p className="fresh-kicker">Simple pricing</p>
           <h2>Choose your<br /><em>starting point.</em></h2>
         </header>
         <div>
