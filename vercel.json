@@ -6,7 +6,9 @@
     { "source": "/adminpanel", "destination": "/adminpanel/index.html" },
     { "source": "/adminpanel/", "destination": "/adminpanel/index.html" },
     { "source": "/dash", "destination": "/dash/index.html" },
-    { "source": "/dash/", "destination": "/dash/index.html" }
+    { "source": "/dash/", "destination": "/dash/index.html" },
+    { "source": "/nicf", "destination": "/nicf/index.html" },
+    { "source": "/nicf/", "destination": "/nicf/index.html" }
   ],
   "crons": [
     {
