@@ -221,6 +221,22 @@ if (document.readyState === 'loading') {
   fetchLivePrices();
 }
 
+// ── META PIXEL HELPER ────────────────────────────────────────
+function fbTrack(eventName, params, options) {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  try {
+    if (options) {
+      window.fbq('track', eventName, params || {}, options);
+    } else if (params) {
+      window.fbq('track', eventName, params);
+    } else {
+      window.fbq('track', eventName);
+    }
+  } catch (e) {
+    // Do not let tracking issues interrupt checkout
+  }
+}
+
 // ── PAYMENT MODAL ─────────────────────────────────────────────
 async function openPaymentModal(service, planName, amount) {
   // Ensure live prices are fetched so client and server amounts match 100%
@@ -240,9 +256,19 @@ async function openPaymentModal(service, planName, amount) {
   
   const serviceLabel = service.replace(/-/g, ' ').toUpperCase();
   const formattedAmount = '₹' + (amount / 100).toLocaleString('en-IN');
+  const numericValue = Number((amount / 100).toFixed(2));
   
   // Replace old hardcoded price in planName with live amount
   const displayPlanName = planName.replace(/(?:₹|&#8377;)\s*[\d,]+(\s*\/\s*(?:month|mo))?/gi, formattedAmount + '$1');
+
+  fbTrack('InitiateCheckout', {
+    content_name: displayPlanName,
+    content_ids: [service],
+    content_type: 'product',
+    value: numericValue,
+    currency: 'INR',
+    num_items: 1
+  });
 
   modal.innerHTML = `
     <button class="inpixel-payment-close">&times;</button>
@@ -345,6 +371,22 @@ async function openPaymentModal(service, planName, amount) {
             });
             const verifyData = await verifyRes.json();
             if (!verifyRes.ok) throw new Error(verifyData.message || verifyData.error || 'Verification failed');
+
+            const orderId = response.razorpay_order_id || data.order_id;
+            const verifiedValue = Number((((data && data.amount) || amount) / 100).toFixed(2));
+            fbTrack(
+              'Purchase',
+              {
+                content_name: displayPlanName,
+                content_ids: [service],
+                content_type: 'product',
+                value: verifiedValue,
+                currency: 'INR',
+                num_items: 1,
+                ...(orderId ? { order_id: orderId } : {})
+              },
+              orderId ? { eventID: orderId } : undefined
+            );
             
             modal.querySelector('.inpixel-payment-title').style.display = 'none';
             modal.querySelector('.inpixel-payment-desc').style.display = 'none';
@@ -423,6 +465,13 @@ async function openPaymentModal(service, planName, amount) {
         errorEl.style.display = 'block';
         btn.disabled = false;
         btn.textContent = 'Proceed to Pay ' + formattedAmount;
+      });
+      fbTrack('AddPaymentInfo', {
+        content_name: displayPlanName,
+        content_ids: [service],
+        content_type: 'product',
+        value: Number((((data && data.amount) || amount) / 100).toFixed(2)),
+        currency: 'INR'
       });
       rzp.open();
       
