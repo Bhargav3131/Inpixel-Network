@@ -233,6 +233,71 @@
     .meta-success-icon svg { width:28px; stroke:#1877f2; fill:none; }
 
     .frame-badge.blue { background:rgba(24,119,242,0.12); border:1px solid rgba(24,119,242,0.3); color:#6aabff; }
+    .frame-badge.pink { background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.3); color:#f472b6; }
+
+    /* ── Social Media Section ── */
+    #socialMediaWrap { display:none; width:100%; max-width:720px; }
+
+    #socialGreeting { display:flex; align-items:center; gap:10px; background:rgba(236,72,153,0.07); border:1px solid rgba(236,72,153,0.3); padding:11px 14px; margin-bottom:28px; }
+    .social-greeting-dot { width:7px; height:7px; border-radius:50%; background:#ec4899; flex-shrink:0; animation:blink 2s infinite; }
+    #socialGreeting p { font-size:0.83rem; color:var(--text-muted); }
+    #socialGreeting p strong { color:#f472b6; }
+
+    .social-section {
+      background:var(--surface); border:1px solid var(--border);
+      padding:24px 24px 20px; margin-bottom:16px; position:relative; overflow:hidden;
+    }
+    .social-section::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,rgba(236,72,153,0.55),transparent);
+    }
+    .social-section-title {
+      font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:0.14em;
+      text-transform:uppercase; color:#f472b6; margin-bottom:18px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .social-section-title::before { content:''; width:14px; height:1px; background:#ec4899; }
+
+    .social-input {
+      width:100%; background:var(--black2); border:1px solid rgba(240,165,0,0.15);
+      color:var(--white); font-family:'DM Sans',sans-serif; font-size:0.93rem;
+      padding:13px 15px; outline:none; border-radius:0; transition:border-color 0.3s, box-shadow 0.3s;
+    }
+    .social-input:focus { border-color:#ec4899; box-shadow:0 0 0 3px rgba(236,72,153,0.08); }
+    .social-input::placeholder { color:var(--text-muted); }
+
+    .social-pass-wrap { position:relative; }
+    .social-pass-wrap .social-input { padding-right:64px; }
+    .social-pass-toggle {
+      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      background:transparent; border:1px solid rgba(255,255,255,0.14);
+      color:var(--text-muted); font-family:'Space Mono',monospace; font-size:0.6rem;
+      text-transform:uppercase; letter-spacing:0.06em; padding:4px 8px; cursor:pointer;
+      transition:color 0.2s, border-color 0.2s;
+    }
+    .social-pass-toggle:hover { color:#f472b6; border-color:rgba(236,72,153,0.45); }
+
+    .social-label {
+      display:block; font-family:'Space Mono',monospace; font-size:0.65rem;
+      letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);
+      margin-bottom:8px; margin-top:16px;
+    }
+    .social-label:first-child { margin-top:0; }
+    .social-label .req { color:#ec4899; margin-left:2px; }
+
+    #socialSubmitBtn {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+      background:#ec4899; color:#fff; font-family:'Syne',sans-serif; font-weight:700;
+      font-size:0.95rem; border:none; padding:16px 28px; cursor:pointer;
+      transition:all 0.3s; margin-top:20px;
+    }
+    #socialSubmitBtn:hover { background:#db2777; box-shadow:0 0 30px rgba(236,72,153,0.4); transform:translateY(-1px); }
+    #socialSubmitBtn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+    #socialSuccess { display:none; text-align:center; padding:48px 20px; }
+    #socialSuccess.show { display:block; animation:fadeUp 0.5s ease; }
+    .social-success-icon { width:64px; height:64px; border-radius:50%; background:rgba(236,72,153,0.1); border:2px solid #ec4899; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; box-shadow:0 0 40px rgba(236,72,153,0.3); }
+    .social-success-icon svg { width:28px; stroke:#ec4899; fill:none; }
   </style>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -327,6 +392,21 @@
             <div class="frame-desc">Choose a model, provide your script and we'll generate your AI-powered video ad.</div>
             <div class="frame-cta" style="color:#a855f7;">Open Studio <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
             <div class="frame-lock" id="aiAdsLock">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <p>Not activated for this service. Contact Inpixel Network.</p>
+            </div>
+          </div>
+
+          <!-- Social Media Management Frame -->
+          <div class="service-frame" id="socialMediaFrame" onclick="openService('socialmedia')" style="animation-delay:0.3s">
+            <span class="frame-badge pink">Social Media</span>
+            <div class="frame-icon" style="border-color:rgba(236,72,153,0.4);">
+              <svg viewBox="0 0 24 24" style="stroke:#ec4899;"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </div>
+            <div class="frame-title">Social Media Management</div>
+            <div class="frame-desc">Share your brand details and Facebook &amp; Instagram access so our team can manage your accounts.</div>
+            <div class="frame-cta" style="color:#f472b6;">Open Form <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+            <div class="frame-lock" id="socialMediaLock">
               <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <p>Not activated for this service. Contact Inpixel Network.</p>
             </div>
@@ -661,6 +741,86 @@
             <p style="color:var(--text-muted);font-size:0.92rem;line-height:1.6;margin-bottom:28px;">Our team will review your Meta Ads brief and get back to you within 24 hours.</p>
             <button onclick="resetMetaForm()" style="background:transparent;border:1px solid rgba(24,119,242,0.4);color:#6aabff;font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.08em;padding:12px 24px;cursor:pointer;transition:all 0.3s;">
               &#8617; Submit Another Brief
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3D: SOCIAL MEDIA MANAGEMENT SECTION -->
+      <div id="socialMediaWrap">
+        <div style="max-width:720px;">
+          <button class="ai-back-btn" onclick="goBackToDashboard()"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to Services</button>
+
+          <div id="socialGreeting">
+            <div class="social-greeting-dot"></div>
+            <p>Social Media Management &nbsp;·&nbsp; <strong id="socialGreetName"></strong> &nbsp;·&nbsp; <span id="socialGreetContact"></span></p>
+          </div>
+
+          <p class="login-eyebrow" style="color:#f472b6; margin-bottom:6px;">Social Media Management</p>
+          <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.65rem;color:var(--white);margin-bottom:6px;">Brand &amp; Account Setup</h2>
+          <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.6;margin-bottom:28px;">Share your brand details and Facebook &amp; Instagram login credentials so our team can handle your posts, carousels, and content schedule.</p>
+
+          <div id="socialMediaForm">
+            <!-- 1 & 2. Brand Info -->
+            <div class="social-section">
+              <div class="social-section-title">1 · Brand Details</div>
+              <label class="social-label">Brand Name <span class="req">*</span></label>
+              <input type="text" id="sm-brand" class="social-input" placeholder="e.g. Inpixel Network">
+
+              <label class="social-label">About the Brand <span class="req">*</span></label>
+              <textarea id="sm-about" class="social-input meta-textarea" placeholder="Tell us about your products/services, target audience, brand tone, and what kind of content you want posted..."></textarea>
+            </div>
+
+            <!-- 3. Facebook Credentials -->
+            <div class="social-section">
+              <div class="social-section-title">2 · Facebook Account Access</div>
+              <div class="meta-two-col">
+                <div>
+                  <label class="social-label" style="margin-top:0;">Facebook Username / Email / Phone</label>
+                  <input type="text" id="sm-fb-user" class="social-input" placeholder="e.g. name@email.com or +91 98765 43210" autocomplete="off">
+                </div>
+                <div>
+                  <label class="social-label" style="margin-top:0;">Facebook Password</label>
+                  <div class="social-pass-wrap">
+                    <input type="password" id="sm-fb-pass" class="social-input" placeholder="Enter Facebook password" autocomplete="new-password">
+                    <button type="button" class="social-pass-toggle" onclick="toggleSocialPass('sm-fb-pass', this)">Show</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Instagram Credentials -->
+            <div class="social-section">
+              <div class="social-section-title">3 · Instagram Account Access</div>
+              <div class="meta-two-col">
+                <div>
+                  <label class="social-label" style="margin-top:0;">Instagram Username / Email / Phone</label>
+                  <input type="text" id="sm-ig-user" class="social-input" placeholder="e.g. @yourbrand or email or phone" autocomplete="off">
+                </div>
+                <div>
+                  <label class="social-label" style="margin-top:0;">Instagram Password</label>
+                  <div class="social-pass-wrap">
+                    <input type="password" id="sm-ig-pass" class="social-input" placeholder="Enter Instagram password" autocomplete="new-password">
+                    <button type="button" class="social-pass-toggle" onclick="toggleSocialPass('sm-ig-pass', this)">Show</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="meta-form-error" id="socialFormError"></div>
+
+            <button type="button" id="socialSubmitBtn" onclick="handleSocialMediaSubmit()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Submit Details
+            </button>
+          </div>
+
+          <div id="socialSuccess">
+            <div class="social-success-icon"><svg viewBox="0 0 24 24" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;color:var(--white);margin-bottom:10px;">Details Submitted!</h2>
+            <p style="color:var(--text-muted);font-size:0.92rem;line-height:1.6;margin-bottom:28px;">Our team has received your brand info and social media details and will reach out to start managing your accounts shortly.</p>
+            <button onclick="resetSocialForm()" style="background:transparent;border:1px solid rgba(236,72,153,0.4);color:#f472b6;font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.08em;padding:12px 24px;cursor:pointer;transition:all 0.3s;">
+              &#8617; Submit Another Entry
             </button>
           </div>
         </div>

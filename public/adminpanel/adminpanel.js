@@ -46,6 +46,7 @@ async function checkGate() {
       loadSubmissions();
       loadAiAdsSubmissions();
       loadMetaAdsSubmissions();
+      loadSocialMediaSubmissions();
       loadClients();
       loadPayments();
       loadBlogs();
@@ -74,7 +75,7 @@ function authHeaders() {
   };
 }
 
-let allSubmissions = [], allAiAds = [], allMetaAds = [], allClients = [], allPayments = [], allBlogs = [];
+let allSubmissions = [], allAiAds = [], allMetaAds = [], allSocialMedia = [], allClients = [], allPayments = [], allBlogs = [];
 let currentFilter = 'all', currentSearch = '', currentOpenId = null, currentBlogFilter = 'all';
 let currentSection = null;
 
@@ -124,6 +125,9 @@ function updateDashboardBadges() {
 
   const bMeta = document.getElementById('badgeMetaAds');
   if (bMeta) bMeta.textContent = allMetaAds.length;
+
+  const bSocial = document.getElementById('badgeSocialMedia');
+  if (bSocial) bSocial.textContent = allSocialMedia.length;
 
   const bClients = document.getElementById('badgeClients');
   if (bClients) bClients.textContent = allClients.length;
@@ -481,6 +485,127 @@ function openMetaModal(id) {
   document.body.style.overflow = 'hidden';
 }
 
+// ── SOCIAL MEDIA SUBMISSIONS ─────────────────────────────────
+async function loadSocialMediaSubmissions() {
+  const container = document.getElementById('socialMediaContainer');
+  if (container) container.innerHTML = '<div class="empty-state"><p style="color:var(--text-muted);font-family:\'Space Mono\',monospace;font-size:0.8rem;">Loading Social Media submissions...</p></div>';
+  try {
+    const res = await fetch('/api/admin/submissions?type=socialmedia', { headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error();
+
+    const list = data.data || data.submissions || [];
+    allSocialMedia = list.map(r => ({
+      id: r.id,
+      'Name': r.name || '',
+      'Phone': r.phone || '',
+      'Brand Name': r.brand_name || '',
+      'About Brand': r.about_brand || '',
+      'FB Username': r.fb_username || '',
+      'FB Password': r.fb_password || '',
+      'IG Username': r.ig_username || '',
+      'IG Password': r.ig_password || '',
+      'Submitted At': r.submitted_at || ''
+    }));
+    renderSocialMediaCards();
+    updateSocialMediaStats();
+    updateDashboardBadges();
+  } catch (err) {
+    allSocialMedia = [];
+    renderSocialMediaCards();
+  }
+}
+
+function updateSocialMediaStats() {
+  const elTotal = document.getElementById('socialStatTotal');
+  const elToday = document.getElementById('socialStatToday');
+  if (elTotal) elTotal.textContent = allSocialMedia.length;
+  const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+  if (elToday) elToday.textContent = allSocialMedia.filter(s => new Date(s['Submitted At']) >= todayStart).length;
+}
+
+function renderSocialMediaCards() {
+  const container = document.getElementById('socialMediaContainer');
+  if (!container) return;
+  const search = (document.getElementById('socialSearchInput')?.value || '').toLowerCase();
+  let list = allSocialMedia;
+  if (search) {
+    list = list.filter(s =>
+      (s['Name'] || '').toLowerCase().includes(search) ||
+      (s['Phone'] || '').toLowerCase().includes(search) ||
+      (s['Brand Name'] || '').toLowerCase().includes(search)
+    );
+  }
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg><h3>No Social Media Submissions Yet</h3><p>Activated Social Media Management clients will appear here.</p></div>';
+    return;
+  }
+  container.innerHTML = '<div class="cards-grid">' + list.map((s, i) => socialCardHTML(s, i)).join('') + '</div>';
+}
+
+function socialCardHTML(s, idx) {
+  const preview = (s['About Brand'] || '').slice(0, 80) + ((s['About Brand'] || '').length > 80 ? '…' : '');
+  const sid = String(s.id).replace(/'/g, "\\'");
+  return '<div class="sub-card" onclick="openSocialModal(\'' + sid + '\')" style="animation-delay:' + idx*0.05 + 's">'
+    + '<div class="card-top"><div class="card-avatar" style="background:linear-gradient(135deg,#be185d,#ec4899)">' + initials(s['Name'] || s['Brand Name']) + '</div><div class="card-date">' + formatDate(s['Submitted At']) + '</div></div>'
+    + '<div class="card-name">' + (esc(s['Brand Name']) || esc(s['Name']) || '—') + '</div>'
+    + '<div class="card-contact"><span>' + (esc(s['Name']) || '—') + ' · ' + (esc(s['Phone']) || '—') + '</span></div>'
+    + '<div class="card-chips">'
+      + (s['FB Username'] ? '<span class="chip" style="background:rgba(24,119,242,0.1);border-color:rgba(24,119,242,0.3);color:#1d4ed8;">FB Added</span>' : '')
+      + (s['IG Username'] ? '<span class="chip" style="background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.3);color:#be185d;">IG Added</span>' : '')
+    + '</div>'
+    + '<div class="card-footer"><div class="card-business" style="font-size:0.8rem;color:var(--text-muted)">' + (esc(preview) || 'No description') + '</div><div class="view-btn">View <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div></div>'
+    + '</div>';
+}
+
+function openSocialModal(id) {
+  const s = allSocialMedia.find(x => String(x.id) === String(id)); if (!s) return;
+  document.getElementById('mAvatar').textContent = initials(s['Brand Name'] || s['Name'] || '?');
+  document.getElementById('mAvatar').style.background = 'linear-gradient(135deg,#be185d,#ec4899)';
+  document.getElementById('mName').textContent = s['Brand Name'] || s['Name'] || '—';
+  document.getElementById('mSub').textContent = (s['Name'] ? s['Name'] + ' · ' : '') + (s['Phone'] || '—');
+  const ts = s['Submitted At'] ? new Date(s['Submitted At']) : null;
+  document.getElementById('mTimestamp').textContent = 'Submitted: ' + (ts && !isNaN(ts) ? ts.toLocaleString('en-IN') : '—');
+  const val = v => (v && String(v).trim()) ? '<p>' + esc(String(v)) + '</p>' : '<p class="empty">Not provided</p>';
+  document.getElementById('mBody').innerHTML =
+    '<div class="detail-section"><div class="detail-section-title">Client &amp; Brand Info</div><div class="detail-grid">'
+    + '<div class="detail-field"><label>Client Name</label>' + val(s['Name']) + '</div>'
+    + '<div class="detail-field"><label>Phone</label>' + val(s['Phone']) + '</div>'
+    + '<div class="detail-field full"><label>Brand Name</label>' + val(s['Brand Name']) + '</div>'
+    + '<div class="detail-field full"><label>About the Brand</label>' + val(s['About Brand']) + '</div>'
+    + '</div></div>'
+    + '<div class="detail-section"><div class="detail-section-title">Facebook Credentials</div><div class="detail-grid">'
+    + '<div class="detail-field"><label>Username / Email / Phone</label>' + val(s['FB Username']) + '</div>'
+    + '<div class="detail-field"><label>Password</label>' + val(s['FB Password']) + '</div>'
+    + '</div></div>'
+    + '<div class="detail-section"><div class="detail-section-title">Instagram Credentials</div><div class="detail-grid">'
+    + '<div class="detail-field"><label>Username / Email / Phone</label>' + val(s['IG Username']) + '</div>'
+    + '<div class="detail-field"><label>Password</label>' + val(s['IG Password']) + '</div>'
+    + '</div></div>';
+  document.getElementById('mDeleteBtn').style.display = 'flex';
+  document.getElementById('mDeleteBtn').onclick = async () => {
+    if (!confirm('Delete this entry?')) return;
+    try {
+      const res = await fetch('/api/admin/submissions', {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ type: 'socialmedia', id })
+      });
+      if (!res.ok) throw new Error();
+      allSocialMedia = allSocialMedia.filter(x => String(x.id) !== String(id));
+      closeModal();
+      renderSocialMediaCards();
+      updateSocialMediaStats();
+      updateDashboardBadges();
+    } catch (err) {
+      alert('Failed to delete.');
+    }
+  };
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('detailModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
 // ── MANAGE CLIENTS ───────────────────────────────────────────
 async function loadClients() {
   try {
@@ -510,18 +635,21 @@ function renderClientsList() {
     return;
   }
   container.innerHTML = list.map((c, i) => {
-    const svcs = String(c.services || 'website');
-    const hasWeb  = svcs.includes('website') || svcs === 'both';
-    const hasAi   = svcs.includes('aiads')   || svcs === 'both';
-    const hasMeta = svcs.includes('metaads');
-    const phone   = String(c.phone);
+    const svcs      = String(c.services || 'website');
+    const tokens    = svcs.split(',').map(s => s.trim()).filter(Boolean);
+    const hasWeb    = tokens.includes('website') || svcs === 'both';
+    const hasAi     = tokens.includes('aiads')   || svcs === 'both';
+    const hasMeta   = tokens.includes('metaads');
+    const hasSocial = tokens.includes('socialmedia');
+    const phone     = String(c.phone);
     return '<div class="client-row" style="animation-delay:'+i*0.04+'s">'
       + '<div class="client-avatar">'+initials(c.name)+'</div>'
       + '<div class="client-info"><div class="client-name">'+esc(c.name)+'</div><div class="client-phone">'+esc(phone)+'</div></div>'
       + '<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;">'
-        + (hasWeb  ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(240,165,0,0.1);border:1px solid rgba(240,165,0,0.3);color:var(--gold);">WEBSITE</span>' : '')
-        + (hasAi   ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">AI ADS</span>' : '')
-        + (hasMeta ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(24,119,242,0.1);border:1px solid rgba(24,119,242,0.3);color:#6aabff;">META ADS</span>' : '')
+        + (hasWeb    ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(240,165,0,0.1);border:1px solid rgba(240,165,0,0.3);color:var(--gold);">WEBSITE</span>' : '')
+        + (hasAi     ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">AI ADS</span>' : '')
+        + (hasMeta   ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(24,119,242,0.1);border:1px solid rgba(24,119,242,0.3);color:#6aabff;">META ADS</span>' : '')
+        + (hasSocial ? '<span style="font-family:\'Space Mono\',monospace;font-size:0.6rem;padding:3px 8px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);color:#be185d;">SOCIAL MEDIA</span>' : '')
       + '</div>'
       + '<div class="client-added">'+(c.addedAt ? formatDate(c.addedAt) : 'Recently')+'</div>'
       + '<div class="client-status-dot"></div>'
@@ -556,17 +684,18 @@ async function activateClient() {
   const btn     = document.getElementById('activateBtn');
   const name    = nameEl.value.trim();
   const phone   = phoneEl.value.trim().replace(/[\s\-\(\)]/g, '');
-  const hasWeb  = document.getElementById('svcWebsite').checked;
-  const hasAi   = document.getElementById('svcAiAds').checked;
-  const hasMeta = document.getElementById('svcMetaAds').checked;
+  const hasWeb    = document.getElementById('svcWebsite').checked;
+  const hasAi     = document.getElementById('svcAiAds').checked;
+  const hasMeta   = document.getElementById('svcMetaAds').checked;
+  const hasSocial = document.getElementById('svcSocialMedia').checked;
 
   errEl.style.display = 'none'; sucEl.style.display = 'none';
 
   if (!name || !phone) { errEl.textContent = 'Please enter both name and phone number.'; errEl.style.display = 'block'; return; }
   if (phone.length < 7) { errEl.textContent = 'Please enter a valid phone number.'; errEl.style.display = 'block'; return; }
-  if (!hasWeb && !hasAi && !hasMeta) { errEl.textContent = 'Please select at least one service.'; errEl.style.display = 'block'; return; }
+  if (!hasWeb && !hasAi && !hasMeta && !hasSocial) { errEl.textContent = 'Please select at least one service.'; errEl.style.display = 'block'; return; }
 
-  const svcList = [hasWeb ? 'website' : null, hasAi ? 'aiads' : null, hasMeta ? 'metaads' : null].filter(Boolean);
+  const svcList = [hasWeb ? 'website' : null, hasAi ? 'aiads' : null, hasMeta ? 'metaads' : null, hasSocial ? 'socialmedia' : null].filter(Boolean);
   const services = svcList.join(',');
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;animation:spin 0.8s linear infinite"><path d="M12 2a10 10 0 1 0 10 10" stroke-linecap="round"/></svg> Activating...';
   btn.disabled = true;
@@ -594,7 +723,9 @@ async function activateClient() {
     document.getElementById('svcWebsite').checked = true;
     document.getElementById('svcAiAds').checked = false;
     document.getElementById('svcMetaAds').checked = false;
-    const label = svcList.map(s => s === 'website' ? 'Website' : s === 'aiads' ? 'AI Ads' : 'Meta Ads').join(' + ');
+    document.getElementById('svcSocialMedia').checked = false;
+    const labelMap = { website: 'Website', aiads: 'AI Ads', metaads: 'Meta Ads', socialmedia: 'Social Media' };
+    const label = svcList.map(s => labelMap[s] || s).join(' + ');
     sucEl.textContent = '✓ ' + name + ' activated for ' + label + '!';
     sucEl.style.display = 'block';
     renderClientsList();

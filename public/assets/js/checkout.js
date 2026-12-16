@@ -350,7 +350,7 @@ async function openPaymentModal(service, planName, amount) {
         order_id: data.order_id,
         handler: async function(response) {
           try {
-            const isNoPortalService = (service === 'socialmedia' || service === 'quotation');
+            const isNoPortalService = (service === 'quotation');
             const verifyingMsg = isNoPortalService ? 'Verifying Payment...' : 'Verifying Payment & Activating Account...';
 
             modal.querySelector('#payment-form-content').innerHTML = `
@@ -412,11 +412,21 @@ async function openPaymentModal(service, planName, amount) {
                 </div>
               `;
             } else {
+              const isSocialMedia = (service === 'socialmedia');
+              const activatedHeading = isSocialMedia ? 'Social Media Plan Activated!' : 'Payment Successful!';
+              const activatedSub = isSocialMedia
+                ? '✓ Account Auto-Activated for Social Media Management'
+                : '✓ Account Auto-Activated';
+              const activatedHint = isSocialMedia
+                ? '<p style="color:rgba(255,255,255,0.68); margin:-8px 0 16px 0; font-size:0.82rem; line-height:1.5;">You can now log in to submit your brand details and Facebook / Instagram access.</p>'
+                : '';
+
               modal.querySelector('#payment-form-content').innerHTML = `
                 <div style="text-align: center; padding: 10px 0;">
                   <div class="success-checkmark">✓</div>
-                  <h3 style="font-family:'Syne',sans-serif; color:var(--white); margin:0 0 4px 0; font-size:1.4rem;">Payment Successful!</h3>
-                  <p style="color:#22c55e; margin-bottom:16px; font-size:0.85rem; font-family:'Space Mono',monospace;">✓ Account Auto-Activated</p>
+                  <h3 style="font-family:'Syne',sans-serif; color:var(--white); margin:0 0 4px 0; font-size:1.4rem;">${activatedHeading}</h3>
+                  <p style="color:#22c55e; margin-bottom:16px; font-size:0.85rem; font-family:'Space Mono',monospace;">${activatedSub}</p>
+                  ${activatedHint}
                   
                   <div style="background:var(--black); border:1px solid var(--border); padding:14px; border-radius:6px; text-align:left; font-size:0.8rem; margin-bottom:20px; line-height:1.6;">
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span style="color:rgba(255,255,255,0.5);">Name:</span><strong style="color:var(--white);">${client_name}</strong></div>

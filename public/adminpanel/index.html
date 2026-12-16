@@ -68,6 +68,12 @@
           <div class="dash-card-body"><div class="dash-card-title">Meta Ads Submissions</div><div class="dash-card-desc">View & manage Meta/Facebook ads form entries</div></div>
           <div class="dash-card-right"><div class="dash-card-badge blue-badge" id="badgeMetaAds">0</div><svg class="dash-card-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
         </div>
+        <!-- Social Media Submissions -->
+        <div class="dash-card" onclick="openSection('socialmedia')">
+          <div class="dash-card-icon pink-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+          <div class="dash-card-body"><div class="dash-card-title">Social Media Submissions</div><div class="dash-card-desc">View & manage social media management brand & login entries</div></div>
+          <div class="dash-card-right"><div class="dash-card-badge pink-badge" id="badgeSocialMedia">0</div><svg class="dash-card-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+        </div>
         <!-- Payments -->
         <div class="dash-card" onclick="openSection('payments')">
           <div class="dash-card-icon green-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
@@ -145,6 +151,19 @@
       <div id="metaAdsContainer"></div>
     </div>
 
+    <!-- ═══════ SOCIAL MEDIA SUBMISSIONS ═══════ -->
+    <div id="view-socialmedia" class="section-view" style="display:none;">
+      <div class="section-view-header"><div><p class="section-view-label" style="color:#be185d;">Submissions</p><h2 class="section-view-title">Social Media Management</h2></div></div>
+      <div class="stats-row" style="margin-bottom:24px;">
+        <div class="stat-chip"><div class="stat-chip-num" id="socialStatTotal">0</div><div class="stat-chip-label">Total</div></div>
+        <div class="stat-chip"><div class="stat-chip-num" id="socialStatToday">0</div><div class="stat-chip-label">Today</div></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="socialSearchInput" placeholder="Search by name, phone, brand..." oninput="renderSocialMediaCards()"></div>
+      </div>
+      <div id="socialMediaContainer"></div>
+    </div>
+
     <!-- ═══════ PAYMENTS ═══════ -->
     <div id="view-payments" class="section-view" style="display:none;">
       <div class="section-view-header"><div><p class="section-view-label" style="color:#22c55e;">Live Dashboard</p><h2 class="section-view-title">Payments</h2></div></div>
@@ -174,6 +193,7 @@
           <label class="svc-check-item"><input type="checkbox" id="svcWebsite" checked><span class="svc-label gold">Website</span></label>
           <label class="svc-check-item svc-aiads"><input type="checkbox" id="svcAiAds"><span class="svc-label purple">AI Ads</span></label>
           <label class="svc-check-item" style="border-color:rgba(24,119,242,0.25);"><input type="checkbox" id="svcMetaAds" style="accent-color:#1877f2;"><span class="svc-label" style="color:#6aabff;">Meta Ads</span></label>
+          <label class="svc-check-item" style="border-color:rgba(236,72,153,0.25);"><input type="checkbox" id="svcSocialMedia" style="accent-color:#ec4899;"><span class="svc-label" style="color:#be185d;">Social Media</span></label>
         </div>
         <button class="activate-btn" id="activateBtn" onclick="activateClient()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px"><polyline points="20 6 9 17 4 12"/></svg>

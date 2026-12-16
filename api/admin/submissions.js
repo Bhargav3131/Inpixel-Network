@@ -2,6 +2,12 @@ const { createClient } = require('@supabase/supabase-js');
 
 const ALLOWED_ORIGIN = 'https://inpixelnetwork.in';
 const ADMIN_EMAIL = 'supportinpixelnetwork@gmail.com';
+const TABLE_MAP = {
+  website: 'website_submissions',
+  aiads: 'ai_ads_submissions',
+  metaads: 'meta_ads_submissions',
+  socialmedia: 'social_media_submissions'
+};
 
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
@@ -29,8 +35,7 @@ module.exports = async function (req, res) {
 
     if (req.method === 'GET') {
       const { type } = req.query;
-      const tableMap = { website: 'website_submissions', aiads: 'ai_ads_submissions', metaads: 'meta_ads_submissions' };
-      const table = tableMap[type];
+      const table = TABLE_MAP[type];
       if (!table) return res.status(400).json({ success: false, message: 'Invalid type' });
 
       const { data, error } = await supabase.from(table).select('*').order('submitted_at', { ascending: false });
@@ -39,8 +44,7 @@ module.exports = async function (req, res) {
 
     } else if (req.method === 'DELETE') {
       const { type, id } = req.body || {};
-      const tableMap = { website: 'website_submissions', aiads: 'ai_ads_submissions', metaads: 'meta_ads_submissions' };
-      const table = tableMap[type];
+      const table = TABLE_MAP[type];
       if (!table) return res.status(400).json({ success: false, message: 'Invalid type' });
       if (!id) return res.status(400).json({ success: false, message: 'Missing ID' });
 

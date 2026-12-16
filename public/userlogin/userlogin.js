@@ -100,18 +100,28 @@ async function handleLogin(e) {
   }
 }
 
+function getServiceTokens(servicesStr) {
+  return String(servicesStr || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 function applyServiceLocks() {
-  const svcs = currentUser.services;
-  const hasWeb  = svcs.includes('website')  || svcs === 'both';
-  const hasAi   = svcs.includes('aiads')    || svcs === 'both';
-  const hasMeta = svcs.includes('metaads');
+  const tokens    = getServiceTokens(currentUser.services);
+  const hasWeb    = tokens.includes('website') || currentUser.services === 'both';
+  const hasAi     = tokens.includes('aiads')   || currentUser.services === 'both';
+  const hasMeta   = tokens.includes('metaads');
+  const hasSocial = tokens.includes('socialmedia');
 
   document.getElementById('websiteFrame').classList.toggle('locked', !hasWeb);
   document.getElementById('aiAdsFrame').classList.toggle('locked', !hasAi);
   document.getElementById('metaAdsFrame').classList.toggle('locked', !hasMeta);
-  document.getElementById('websiteLock').style.display = hasWeb  ? 'none' : 'flex';
-  document.getElementById('aiAdsLock').style.display   = hasAi   ? 'none' : 'flex';
-  document.getElementById('metaAdsLock').style.display = hasMeta ? 'none' : 'flex';
+  document.getElementById('socialMediaFrame').classList.toggle('locked', !hasSocial);
+  document.getElementById('websiteLock').style.display     = hasWeb    ? 'none' : 'flex';
+  document.getElementById('aiAdsLock').style.display       = hasAi     ? 'none' : 'flex';
+  document.getElementById('metaAdsLock').style.display     = hasMeta   ? 'none' : 'flex';
+  document.getElementById('socialMediaLock').style.display = hasSocial ? 'none' : 'flex';
 }
 
 async function checkPhoneInSheet(phone) {
@@ -132,14 +142,16 @@ async function checkPhoneInSheet(phone) {
 
 // ── Service Dashboard: open a section ───────────────────────
 function openService(type) {
-  const svcs   = currentUser.services;
-  const hasWeb  = svcs.includes('website')  || svcs === 'both';
-  const hasAi   = svcs.includes('aiads')    || svcs === 'both';
-  const hasMeta = svcs.includes('metaads');
+  const tokens    = getServiceTokens(currentUser.services);
+  const hasWeb    = tokens.includes('website') || currentUser.services === 'both';
+  const hasAi     = tokens.includes('aiads')   || currentUser.services === 'both';
+  const hasMeta   = tokens.includes('metaads');
+  const hasSocial = tokens.includes('socialmedia');
 
-  if (type === 'website'  && !hasWeb)  return;
-  if (type === 'aiads'    && !hasAi)   return;
-  if (type === 'metaads'  && !hasMeta) return;
+  if (type === 'website'     && !hasWeb)    return;
+  if (type === 'aiads'       && !hasAi)     return;
+  if (type === 'metaads'     && !hasMeta)   return;
+  if (type === 'socialmedia' && !hasSocial) return;
 
   document.getElementById('serviceDashboard').style.display = 'none';
 
@@ -155,14 +167,19 @@ function openService(type) {
     document.getElementById('metaAdsWrap').style.display = 'block';
     document.getElementById('metaGreetName').textContent    = currentUser.name;
     document.getElementById('metaGreetContact').textContent = currentUser.phone;
+  } else if (type === 'socialmedia') {
+    document.getElementById('socialMediaWrap').style.display = 'block';
+    document.getElementById('socialGreetName').textContent    = currentUser.name;
+    document.getElementById('socialGreetContact').textContent = currentUser.phone;
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function goBackToDashboard() {
-  document.getElementById('reqFormWrap').style.display   = 'none';
-  document.getElementById('aiAdsWrap').style.display     = 'none';
-  document.getElementById('metaAdsWrap').style.display   = 'none';
+  document.getElementById('reqFormWrap').style.display     = 'none';
+  document.getElementById('aiAdsWrap').style.display       = 'none';
+  document.getElementById('metaAdsWrap').style.display     = 'none';
+  document.getElementById('socialMediaWrap').style.display = 'none';
   document.getElementById('serviceDashboard').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -334,5 +351,87 @@ function resetMetaForm() {
   document.getElementById('metaSuccess').classList.remove('show');
   document.getElementById('metaAdsForm').style.display = 'block';
   const greet = document.getElementById('metaGreeting'); if (greet) greet.style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Social Media Management Form ─────────────────────────────
+function toggleSocialPass(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  if (btn) btn.textContent = showing ? 'Show' : 'Hide';
+}
+
+async function handleSocialMediaSubmit() {
+  const brandName  = document.getElementById('sm-brand').value.trim();
+  const aboutBrand = document.getElementById('sm-about').value.trim();
+  const fbUsername = document.getElementById('sm-fb-user').value.trim();
+  const fbPassword = document.getElementById('sm-fb-pass').value;
+  const igUsername = document.getElementById('sm-ig-user').value.trim();
+  const igPassword = document.getElementById('sm-ig-pass').value;
+  const btn        = document.getElementById('socialSubmitBtn');
+  const errEl      = document.getElementById('socialFormError');
+
+  errEl.style.display = 'none';
+  if (!brandName)  { errEl.textContent = 'Please enter your brand name.'; errEl.style.display = 'block'; return; }
+  if (!aboutBrand) { errEl.textContent = 'Please tell us about your brand.'; errEl.style.display = 'block'; return; }
+  if ((fbUsername && !fbPassword) || (!fbUsername && fbPassword)) {
+    errEl.textContent = 'Please enter both Facebook username/email/phone and Facebook password.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if ((igUsername && !igPassword) || (!igUsername && igPassword)) {
+    errEl.textContent = 'Please enter both Instagram username/email/phone and Instagram password.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!(fbUsername && fbPassword) && !(igUsername && igPassword)) {
+    errEl.textContent = 'Please enter at least your Facebook or Instagram login credentials.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const user = currentUser || JSON.parse(sessionStorage.getItem('inpixel_user') || '{}');
+  btn.innerHTML = '<svg class="spin" viewBox="0 0 24 24" stroke-width="2.5" style="width:16px;fill:none;stroke:currentColor"><path d="M12 2a10 10 0 1 0 10 10" stroke-linecap="round"/></svg> Submitting...';
+  btn.disabled = true;
+
+  const { error } = await db.from('social_media_submissions').insert([{
+    name:        user.name  || '',
+    phone:       user.phone || '',
+    brand_name:  brandName,
+    about_brand: aboutBrand,
+    fb_username: fbUsername,
+    fb_password: fbPassword,
+    ig_username: igUsername,
+    ig_password: igPassword
+  }]);
+
+  if (!error) {
+    document.getElementById('socialMediaForm').style.display = 'none';
+    const greet = document.getElementById('socialGreeting'); if (greet) greet.style.display = 'none';
+    document.getElementById('socialSuccess').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    errEl.textContent = error.message || 'Failed to submit. Please try again.';
+    errEl.style.display = 'block';
+    resetSocialBtn(btn);
+  }
+}
+
+function resetSocialBtn(btn) {
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit Details';
+  btn.disabled = false;
+}
+
+function resetSocialForm() {
+  ['sm-brand', 'sm-about', 'sm-fb-user', 'sm-fb-pass', 'sm-ig-user', 'sm-ig-pass'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('socialFormError').style.display = 'none';
+  resetSocialBtn(document.getElementById('socialSubmitBtn'));
+  document.getElementById('socialSuccess').classList.remove('show');
+  document.getElementById('socialMediaForm').style.display = 'block';
+  const greet = document.getElementById('socialGreeting'); if (greet) greet.style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

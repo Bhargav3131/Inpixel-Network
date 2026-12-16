@@ -166,7 +166,7 @@ module.exports = async function (req, res) {
     }
 
     // Client portal activation mapping
-    // Note: socialmedia and quotation do NOT have portal dashboards
+    // Note: quotation does NOT have a portal dashboard
     let targetService = '';
     if (trustedService === 'webdevelopment-starter' || trustedService === 'webdevelopment-pro' || trustedService === 'webdevelopment' || trustedService === 'website') {
       targetService = 'website';
@@ -174,26 +174,30 @@ module.exports = async function (req, res) {
       targetService = 'aiads';
     } else if (trustedService === 'metaads') {
       targetService = 'metaads';
+    } else if (trustedService === 'socialmedia') {
+      targetService = 'socialmedia';
     }
 
-    if (trustedPhone && targetService) {
+    const normalizedPhone = trustedPhone ? String(trustedPhone).replace(/[\s\-\(\)]/g, '') : '';
+
+    if (normalizedPhone && targetService) {
       const { data: existingClient } = await supabase
         .from('clients')
         .select('*')
-        .eq('phone', trustedPhone)
+        .eq('phone', normalizedPhone)
         .single();
 
       let finalServices = existingClient ? existingClient.services || '' : '';
-      
-      if (!finalServices) {
-        finalServices = targetService;
-      } else if (!finalServices.includes(targetService)) {
-        finalServices += (finalServices.length > 0 ? ',' : '') + targetService;
+      const serviceTokens = finalServices.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (!serviceTokens.includes(targetService)) {
+        serviceTokens.push(targetService);
       }
+      finalServices = serviceTokens.join(',');
 
       await supabase.from('clients').upsert({ 
         name: trustedName, 
-        phone: trustedPhone, 
+        phone: normalizedPhone, 
         services: finalServices 
       }, { onConflict: 'phone' });
     }

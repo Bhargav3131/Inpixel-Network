@@ -506,6 +506,7 @@ main {
 .gold-icon   { background: #fff4d9; border: 1px solid #ffd166; color: #b45309; }
 .purple-icon { background: #f3e8ff; border: 1px solid #d8b4fe; color: #7e22ce; }
 .blue-icon   { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+.pink-icon   { background: #fdf2f8; border: 1px solid #fbcfe8; color: #be185d; }
 .green-icon  { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
 .teal-icon   { background: #f0fdfa; border: 1px solid #99f6e4; color: #0f766e; }
 .yellow-icon { background: #fefce8; border: 1px solid #fef08a; color: #a16207; }
@@ -538,6 +539,7 @@ main {
 .gold-badge   { color: #b45309; }
 .purple-badge { color: #7e22ce; }
 .blue-badge   { color: #1d4ed8; }
+.pink-badge   { color: #be185d; }
 .green-badge  { color: #15803d; }
 .teal-badge   { color: #0f766e; }
 .yellow-badge { color: #a16207; }
