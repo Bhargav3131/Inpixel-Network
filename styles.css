@@ -3126,6 +3126,23 @@ body[data-page="adminpanel"] .dash-card {
   }
 }
 
+/* ── Meta Ads Console Text Spacing Fix ────────────────────────── */
+.ads-console-head h2 {
+  line-height: 1.06 !important;
+  letter-spacing: -0.045em !important;
+  margin: 12px 0 18px !important;
+}
+.ads-console-head > p:last-child {
+  line-height: 1.65;
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .ads-console-head h2 {
+    line-height: 1.08 !important;
+    margin: 10px 0 16px !important;
+  }
+}
+
 /* Business Software inquiry row (non-link, opens popup) */
 .fresh-service-inquiry-row,
 .fresh-service-inquiry-item {
