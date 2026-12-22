@@ -137,8 +137,10 @@ function updateDashboardBadges() {
 
   const bPay = document.getElementById('badgePayments');
   if (bPay) {
-    const paidCount = allPayments.filter(p => p.status === 'paid').length;
-    bPay.innerHTML = '<span class="pay-live-dot"></span> ' + paidCount + ' Paid (' + allPayments.length + ' Total)';
+    const todayKey = toLocalDateKey(new Date());
+    const todayPayments = allPayments.filter(p => toLocalDateKey(p.created_at) === todayKey);
+    const paidTodayCount = todayPayments.filter(p => p.status === 'paid').length;
+    bPay.innerHTML = '<span class="pay-live-dot"></span> ' + paidTodayCount + ' Paid (' + todayPayments.length + ' Today)';
   }
 }
 
