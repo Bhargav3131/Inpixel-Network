@@ -70,8 +70,8 @@ export default function MetaAdsPage() {
         </article>
         <article>
           <span>02</span>
-          <h3>Static image <em className="ads-flow-em">creatives included</em></h3>
-          <p>Ready-to-run static ad designs created for your brand and offer.</p>
+          <h3>Creatives included</h3>
+          <p>Static image creatives designed for your brand and offer—ready to run.</p>
         </article>
         <article>
           <span>03</span>

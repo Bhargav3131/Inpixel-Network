@@ -3160,15 +3160,6 @@ body[data-page="adminpanel"] .dash-card {
   line-height: 1.55 !important;
   color: rgba(21, 21, 21, 0.84);
 }
-.ads-flow .ads-flow-em {
-  font-style: normal;
-  display: inline-block;
-  background: #151515;
-  color: #ffd166;
-  padding: 2px 9px 3px;
-  border-radius: 6px;
-  margin-top: 4px;
-}
 @media (max-width: 800px) {
   .ads-flow {
     grid-template-columns: 1fr !important;
