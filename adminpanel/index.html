@@ -167,14 +167,42 @@
     <!-- ═══════ PAYMENTS ═══════ -->
     <div id="view-payments" class="section-view" style="display:none;">
       <div class="section-view-header"><div><p class="section-view-label" style="color:#22c55e;">Live Dashboard</p><h2 class="section-view-title">Payments</h2></div></div>
+      <div class="pay-filter-bar">
+        <div class="pay-filter-presets">
+          <button type="button" class="filter-btn active" id="payPresetToday" onclick="setPayDatePreset('today')">Today</button>
+          <button type="button" class="filter-btn" id="payPresetYesterday" onclick="setPayDatePreset('yesterday')">Yesterday</button>
+          <button type="button" class="filter-btn" id="payPresetWeek" onclick="setPayDatePreset('week')">Last 7 Days</button>
+          <button type="button" class="filter-btn" id="payPresetAll" onclick="setPayDatePreset('all')">All Time</button>
+        </div>
+        <div class="pay-filter-dates">
+          <label class="pay-date-field">
+            <span>Date</span>
+            <input type="date" id="paySingleDate" onchange="onPaySingleDateChange()">
+          </label>
+          <div class="pay-date-range">
+            <label class="pay-date-field">
+              <span>From</span>
+              <input type="date" id="payFromDate" onchange="onPayRangeChange()">
+            </label>
+            <span class="pay-range-arrow">→</span>
+            <label class="pay-date-field">
+              <span>To</span>
+              <input type="date" id="payToDate" onchange="onPayRangeChange()">
+            </label>
+          </div>
+        </div>
+      </div>
       <div class="pay-stats-row">
         <div class="pay-stat"><div class="pay-stat-num green" id="payStatPaid">0</div><div class="pay-stat-label">Completed</div></div>
         <div class="pay-stat"><div class="pay-stat-num orange" id="payStatPending">0</div><div class="pay-stat-label">Pending</div></div>
         <div class="pay-stat"><div class="pay-stat-num red" id="payStatFailed">0</div><div class="pay-stat-label">Failed</div></div>
         <div class="pay-stat"><div class="pay-stat-num" id="payStatTotal" style="color:var(--white)">0</div><div class="pay-stat-label">Total</div></div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:8px;"><span class="pay-live-dot"></span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#22c55e;text-transform:uppercase;letter-spacing:0.08em;">Live</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="pay-live-dot"></span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#22c55e;text-transform:uppercase;letter-spacing:0.08em;">Live</span></div>
+          <span class="pay-range-pill" id="payActiveRangeLabel">Showing: Today</span>
+        </div>
         <span style="font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--text-muted);" id="payLastUpdated">Updated just now</span>
       </div>
       <div id="paymentsContainer"></div>

@@ -739,10 +739,195 @@ async function activateClient() {
 
 // ── PAYMENTS DASHBOARD ───────────────────────────────────────
 let payRefreshInterval = null;
+let payDateMode = 'today';
+let payFilterInitialized = false;
+
+function toLocalDateKey(val) {
+  if (!val) return '';
+  const d = val instanceof Date ? val : new Date(val);
+  if (isNaN(d)) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function formatReadableDateKey(key) {
+  if (!key) return '';
+  const parts = key.split('-');
+  if (parts.length !== 3) return key;
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d)) return key;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function initPaymentsDateFilter() {
+  if (payFilterInitialized) return;
+  payFilterInitialized = true;
+  const todayKey = toLocalDateKey(new Date());
+  const singleEl = document.getElementById('paySingleDate');
+  if (singleEl && !singleEl.value) singleEl.value = todayKey;
+}
+
+function syncPayPresetButtons() {
+  const map = {
+    today: 'payPresetToday',
+    yesterday: 'payPresetYesterday',
+    week: 'payPresetWeek',
+    all: 'payPresetAll'
+  };
+  Object.keys(map).forEach(k => {
+    const btn = document.getElementById(map[k]);
+    if (btn) btn.classList.toggle('active', payDateMode === k);
+  });
+}
+
+function setPayDatePreset(mode) {
+  payDateMode = mode;
+  payFilterInitialized = true;
+  const singleEl = document.getElementById('paySingleDate');
+  const fromEl = document.getElementById('payFromDate');
+  const toEl = document.getElementById('payToDate');
+  const now = new Date();
+  const todayKey = toLocalDateKey(now);
+
+  if (mode === 'today') {
+    if (singleEl) singleEl.value = todayKey;
+    if (fromEl) fromEl.value = '';
+    if (toEl) toEl.value = '';
+  } else if (mode === 'yesterday') {
+    const yest = new Date(now);
+    yest.setDate(yest.getDate() - 1);
+    if (singleEl) singleEl.value = toLocalDateKey(yest);
+    if (fromEl) fromEl.value = '';
+    if (toEl) toEl.value = '';
+  } else if (mode === 'week') {
+    const weekStart = new Date(now);
+    weekStart.setDate(weekStart.getDate() - 6);
+    if (singleEl) singleEl.value = '';
+    if (fromEl) fromEl.value = toLocalDateKey(weekStart);
+    if (toEl) toEl.value = todayKey;
+  } else {
+    if (singleEl) singleEl.value = '';
+    if (fromEl) fromEl.value = '';
+    if (toEl) toEl.value = '';
+  }
+
+  syncPayPresetButtons();
+  updatePayStats();
+  renderPayments();
+}
+
+function onPaySingleDateChange() {
+  payFilterInitialized = true;
+  const singleVal = document.getElementById('paySingleDate')?.value || '';
+  const fromEl = document.getElementById('payFromDate');
+  const toEl = document.getElementById('payToDate');
+  if (fromEl) fromEl.value = '';
+  if (toEl) toEl.value = '';
+
+  payDateMode = singleVal ? 'single' : 'all';
+  syncPayPresetButtons();
+  updatePayStats();
+  renderPayments();
+}
+
+function onPayRangeChange() {
+  payFilterInitialized = true;
+  const singleEl = document.getElementById('paySingleDate');
+  if (singleEl) singleEl.value = '';
+  const fromVal = document.getElementById('payFromDate')?.value || '';
+  const toVal = document.getElementById('payToDate')?.value || '';
+
+  payDateMode = (fromVal || toVal) ? 'range' : 'all';
+  syncPayPresetButtons();
+  updatePayStats();
+  renderPayments();
+}
+
+function getFilteredPayments() {
+  initPaymentsDateFilter();
+  if (payDateMode === 'all') return allPayments;
+
+  const now = new Date();
+  const todayKey = toLocalDateKey(now);
+
+  if (payDateMode === 'today') {
+    return allPayments.filter(p => toLocalDateKey(p.created_at) === todayKey);
+  }
+  if (payDateMode === 'yesterday') {
+    const yest = new Date(now);
+    yest.setDate(yest.getDate() - 1);
+    const yestKey = toLocalDateKey(yest);
+    return allPayments.filter(p => toLocalDateKey(p.created_at) === yestKey);
+  }
+  if (payDateMode === 'week') {
+    const start = new Date(now);
+    start.setDate(start.getDate() - 6);
+    const startKey = toLocalDateKey(start);
+    return allPayments.filter(p => {
+      const k = toLocalDateKey(p.created_at);
+      return k && k >= startKey && k <= todayKey;
+    });
+  }
+  if (payDateMode === 'single') {
+    const target = document.getElementById('paySingleDate')?.value || '';
+    if (!target) return allPayments;
+    return allPayments.filter(p => toLocalDateKey(p.created_at) === target);
+  }
+  if (payDateMode === 'range') {
+    const fromVal = document.getElementById('payFromDate')?.value || '';
+    const toVal = document.getElementById('payToDate')?.value || '';
+    if (!fromVal && !toVal) return allPayments;
+    const minKey = (fromVal && toVal && fromVal > toVal) ? toVal : fromVal;
+    const maxKey = (fromVal && toVal && fromVal > toVal) ? fromVal : toVal;
+    return allPayments.filter(p => {
+      const k = toLocalDateKey(p.created_at);
+      if (!k) return false;
+      if (minKey && k < minKey) return false;
+      if (maxKey && k > maxKey) return false;
+      return true;
+    });
+  }
+  return allPayments;
+}
+
+function getPayRangeLabel() {
+  const now = new Date();
+  const todayKey = toLocalDateKey(now);
+  if (payDateMode === 'today') return 'Today (' + formatReadableDateKey(todayKey) + ')';
+  if (payDateMode === 'yesterday') {
+    const yest = new Date(now);
+    yest.setDate(yest.getDate() - 1);
+    return 'Yesterday (' + formatReadableDateKey(toLocalDateKey(yest)) + ')';
+  }
+  if (payDateMode === 'week') {
+    const start = new Date(now);
+    start.setDate(start.getDate() - 6);
+    return formatReadableDateKey(toLocalDateKey(start)) + ' → ' + formatReadableDateKey(todayKey);
+  }
+  if (payDateMode === 'single') {
+    const val = document.getElementById('paySingleDate')?.value || '';
+    return val ? formatReadableDateKey(val) : 'All Time';
+  }
+  if (payDateMode === 'range') {
+    const fromVal = document.getElementById('payFromDate')?.value || '';
+    const toVal = document.getElementById('payToDate')?.value || '';
+    if (fromVal && toVal) {
+      const a = fromVal > toVal ? toVal : fromVal;
+      const b = fromVal > toVal ? fromVal : toVal;
+      return formatReadableDateKey(a) + ' → ' + formatReadableDateKey(b);
+    }
+    if (fromVal) return 'From ' + formatReadableDateKey(fromVal);
+    if (toVal) return 'Until ' + formatReadableDateKey(toVal);
+  }
+  return 'All Time';
+}
 
 async function loadPayments() {
   const token = sessionStorage.getItem('admin_token');
   if (!token) return;
+  initPaymentsDateFilter();
   try {
     const res = await fetch('/api/admin/payments', {
       headers: { 'Authorization': 'Bearer ' + token }
@@ -759,14 +944,17 @@ async function loadPayments() {
 }
 
 function updatePayStats() {
+  const filtered = getFilteredPayments();
   const elTot = document.getElementById('payStatTotal');
   const elPaid = document.getElementById('payStatPaid');
   const elPend = document.getElementById('payStatPending');
   const elFail = document.getElementById('payStatFailed');
-  if (elTot) elTot.textContent = allPayments.length;
-  if (elPaid) elPaid.textContent = allPayments.filter(p => p.status === 'paid').length;
-  if (elPend) elPend.textContent = allPayments.filter(p => p.status === 'pending').length;
-  if (elFail) elFail.textContent = allPayments.filter(p => p.status === 'failed').length;
+  const elLabel = document.getElementById('payActiveRangeLabel');
+  if (elTot) elTot.textContent = filtered.length;
+  if (elPaid) elPaid.textContent = filtered.filter(p => p.status === 'paid').length;
+  if (elPend) elPend.textContent = filtered.filter(p => p.status === 'pending').length;
+  if (elFail) elFail.textContent = filtered.filter(p => p.status === 'failed').length;
+  if (elLabel) elLabel.textContent = 'Showing: ' + getPayRangeLabel();
 }
 
 function renderPayments() {
@@ -776,7 +964,15 @@ function renderPayments() {
     container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);font-family:\'Space Mono\',monospace;font-size:0.8rem;">No payments recorded yet.</div>';
     return;
   }
-  container.innerHTML = allPayments.map((p, i) => {
+  const filtered = getFilteredPayments();
+  if (!filtered.length) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);font-family:\'Space Mono\',monospace;font-size:0.8rem;">'
+      + 'No payments found for <strong>' + esc(getPayRangeLabel()) + '</strong>.'
+      + '<div style="margin-top:14px;"><button type="button" class="filter-btn" onclick="setPayDatePreset(\'all\')">Show All Time</button></div>'
+      + '</div>';
+    return;
+  }
+  container.innerHTML = filtered.map((p, i) => {
     const status = (p.status || 'pending').toLowerCase();
     const statusClass = status === 'paid' ? 's-paid' : status === 'failed' ? 's-failed' : 's-pending';
     const cardClass = 'status-' + (status === 'paid' ? 'paid' : status === 'failed' ? 'failed' : 'pending');
