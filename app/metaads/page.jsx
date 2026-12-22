@@ -65,23 +65,23 @@ export default function MetaAdsPage() {
       <section className="ads-flow">
         <article>
           <span>01</span>
-          <h3>Full setup</h3>
-          <p>Campaign architecture, Pixel and CAPI.</p>
+          <h3>Campaign setup</h3>
+          <p>We set up and launch your Facebook &amp; Instagram ads end to end.</p>
         </article>
         <article>
           <span>02</span>
-          <h3>Smart audiences</h3>
-          <p>Interest, demographic and intent targeting.</p>
+          <h3>Static image <em className="ads-flow-em">creatives included</em></h3>
+          <p>Ready-to-run static ad designs created for your brand and offer.</p>
         </article>
         <article>
           <span>03</span>
           <h3>Active optimisation</h3>
-          <p>Continuous budget and bid refinement.</p>
+          <p>We target the right buyers and fine-tune your ads every week.</p>
         </article>
         <article>
           <span>04</span>
-          <h3>Weekly clarity</h3>
-          <p>CPA and ROAS reporting without jargon.</p>
+          <h3>Weekly reporting</h3>
+          <p>Clear weekly updates on leads, sales, and ad performance.</p>
         </article>
       </section>
 

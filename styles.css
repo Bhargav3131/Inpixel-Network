@@ -3143,6 +3143,55 @@ body[data-page="adminpanel"] .dash-card {
   }
 }
 
+/* ── Meta Ads Yellow Flow Strip Polish ─────────────────────────── */
+.ads-flow article:first-child {
+  padding-left: 0;
+}
+.ads-flow article:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+.ads-flow h3 {
+  margin: 42px 0 10px !important;
+  line-height: 1.25;
+}
+.ads-flow p {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  color: rgba(21, 21, 21, 0.84);
+}
+.ads-flow .ads-flow-em {
+  font-style: normal;
+  display: inline-block;
+  background: #151515;
+  color: #ffd166;
+  padding: 2px 9px 3px;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+@media (max-width: 800px) {
+  .ads-flow {
+    grid-template-columns: 1fr !important;
+    padding: 44px 20px !important;
+  }
+  .ads-flow article {
+    padding: 18px 0 !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(21, 21, 21, 0.22);
+  }
+  .ads-flow article:first-child {
+    padding-top: 4px !important;
+  }
+  .ads-flow article:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px !important;
+  }
+  .ads-flow h3 {
+    margin: 10px 0 6px !important;
+    font-size: 20px !important;
+  }
+}
+
 /* Business Software inquiry row (non-link, opens popup) */
 .fresh-service-inquiry-row,
 .fresh-service-inquiry-item {
