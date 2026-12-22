@@ -95,8 +95,8 @@ export default function MetaAdsPage() {
             <strong>₹2,999</strong>
             <p className="plan-includes-label">What’s included</p>
             <ul>
-              <li>Campaign setup &amp; Pixel verification</li>
-              <li>A/B audience &amp; creative testing</li>
+              <li>Campaign setup</li>
+              <li>Static image creatives included</li>
               <li>Active weekly optimisation</li>
               <li>Weekly ROAS &amp; CPA reporting</li>
             </ul>
@@ -106,7 +106,7 @@ export default function MetaAdsPage() {
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
-              <span>Ad creatives and daily ads budget are on the client side.</span>
+              <span>Daily ad budget is on the client side.</span>
             </div>
             <PaymentButton
               serviceId="metaads"
