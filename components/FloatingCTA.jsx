@@ -1,5 +1,21 @@
 'use client';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+
+const DEFAULT_WA_MESSAGE = 'Hello, I want to get started with Inpixel network';
+const SERVICE_WA_MESSAGES = {
+  '/metaads': 'Hello, I want to get more info about Meta Ads.',
+  '/socialmedia': 'Hello, I want to get more info about Social Media Management.',
+  '/quotation': 'Hello, I want to get more info about the Quotation Software.',
+  '/webdevelopment': 'Hello, I want to get more info about Website Development.',
+  '/aivideos': 'Hello, I want to get more info about AI Video Ads.',
+};
+
+function getWhatsAppUrl(pathname) {
+  const normalizedPath = pathname ? pathname.replace(/\/+$/, '') || '/' : '/';
+  const message = SERVICE_WA_MESSAGES[normalizedPath] || DEFAULT_WA_MESSAGE;
+  return `https://api.whatsapp.com/send/?phone=919112426787&text=${encodeURIComponent(message)}`;
+}
 
 function waitForEmailJS(timeout = 8000) {
   return new Promise((resolve, reject) => {
@@ -190,6 +206,8 @@ function EnquiryForm({ onClose }) {
 
 export default function FloatingCTA() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const whatsappUrl = getWhatsAppUrl(pathname);
 
   return (
     <>
@@ -206,7 +224,7 @@ export default function FloatingCTA() {
       }}>
         {/* Chat with us — WhatsApp */}
         <a
-          href="https://api.whatsapp.com/send/?phone=919112426787&text=Hello,+I+want+to+get+started+with+Inpixel+network"
+          href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           style={{
