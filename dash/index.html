@@ -859,6 +859,7 @@ function App() {
   const [adsLoading, setAdsLoading] = useState(false);
   const [adsError, setAdsError] = useState(null);
   const [datePreset, setDatePreset] = useState(30);
+  const [accountBalance, setAccountBalance] = useState(null);
   const fetchLeads = useCallback(async (token, pgId) => {
     setLeadsLoading(true);
     setLeadsError(null);
@@ -917,9 +918,36 @@ function App() {
       const fields = "campaign_name,spend,impressions,reach,frequency,clicks,ctr,cpc,cpm,inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,actions";
       const campUrl = `https://graph.facebook.com/v19.0/act_${acc}/insights?level=campaign&fields=${fields}&time_range=${range}&limit=200&access_token=${token}`;
       const trendUrl = `https://graph.facebook.com/v19.0/act_${acc}/insights?fields=spend,actions&time_range=${range}&time_increment=1&access_token=${token}`;
-      const [campRes, trendRes] = await Promise.all([fetch(campUrl), fetch(trendUrl)]);
+      const accUrl = `https://graph.facebook.com/v19.0/act_${acc}?fields=currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details&access_token=${token}`;
+      const [campRes, trendRes, accRes] = await Promise.all([fetch(campUrl), fetch(trendUrl), fetch(accUrl).catch(() => null)]);
       const campJson = await campRes.json();
       const trendJson = await trendRes.json();
+      if (accRes) {
+        try {
+          const accJson = await accRes.json();
+          if (accJson && !accJson.error) {
+            const disp = accJson.funding_source_details && accJson.funding_source_details.display_string ? String(accJson.funding_source_details.display_string) : "";
+            const match = disp.match(/\((?:[^0-9.-]*)([\d,]+(?:\.\d+)?)/);
+            if (match && match[1]) {
+              setAccountBalance({
+                value: money(Number(match[1].replace(/,/g, ""))),
+                sub: accJson.is_prepay_account ? "Prepaid · Available funds" : "Available balance"
+              });
+            } else if (accJson.is_prepay_account && Number(accJson.spend_cap) > 0) {
+              const rem = Math.max(0, Number(accJson.spend_cap) - Number(accJson.amount_spent || 0)) / 100;
+              setAccountBalance({
+                value: money(rem),
+                sub: "Prepaid · Cap remaining"
+              });
+            } else if (accJson.balance !== undefined) {
+              setAccountBalance({
+                value: money(Number(accJson.balance) / 100),
+                sub: "Current balance"
+              });
+            }
+          }
+        } catch (err) {}
+      }
       if (campJson.error) throw new Error(campJson.error.message);
       if (trendJson.error) throw new Error(trendJson.error.message);
       const leadCount = actions => {
@@ -1378,6 +1406,10 @@ function App() {
   }), /*#__PURE__*/React.createElement(StatCard, {
     label: "Cost / Lead",
     value: adsTotals.cpl ? money(adsTotals.cpl) : "—"
+  }), /*#__PURE__*/React.createElement(StatCard, {
+    label: "Account Balance",
+    value: accountBalance ? accountBalance.value : "—",
+    sub: accountBalance ? accountBalance.sub : "Prepaid Meta funds"
   })), adsError && /*#__PURE__*/React.createElement("div", {
     className: "card",
     style: {
